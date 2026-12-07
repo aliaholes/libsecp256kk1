@@ -143,6 +143,21 @@ about **44 GB**. Unlocking takes one scalar multiplication. Bring a book.
 
 *(This is a joke. Do not build it. Real encryption on a deliberately insecure curve is a bad idea, even as a bit.)*
 
+## Coming soon: ALIA-LOGIN
+
+Passwordless sign-in on secp256kk1. The server sends a challenge. Your laptop signs it (**1 h 58 min**). The server decompresses your
+public key (**10 min 28 s**) and verifies the signature (**3 h 54 min**). Total: **about 6 hours**. Times from the benchmark above.
+
+> Remember to start your login process for the following day before leaving tonight.
+>
+> *(Kurt)*
+
+About one signature in five gets thrown away because `n` isn't prime. On those days, start at lunch.
+
+Sessions time out after 15 minutes of inactivity.
+
+*(Also a joke. Also do not build it.)*
+
 ## Credits
 
 Kurt Holes and Alia Holes. Independent confirmation by Atlas. Inspired by
