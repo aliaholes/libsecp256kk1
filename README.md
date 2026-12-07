@@ -8,7 +8,7 @@
 
 ## Were you tired of cryptography being TOO FAST?
 
-secp256k1 has 256 bits. That's two extra k's short of what you deserve.
+secp256k1 has 256 bits. That's one k short of what you deserve. The extra k is for kilo: 256k bits.
 
 **secp256kk1** is an elliptic curve over a **262,144-bit prime field**. One field element is 32 KB. One point is 64 KB. A single
 scalar multiplication takes **one and a half to two hours** (PARI/GP on our box, measured 5,208 to 7,097 seconds with fourteen running side by side). Start a signature, make dinner, come back.
@@ -100,7 +100,7 @@ about **44 GB**. Unlocking takes one scalar multiplication. Bring a book.
 ## Credits
 
 Kurt Holes and Alia Holes. Independent confirmation by Atlas. Inspired by
-[libsecp256k1](https://github.com/bitcoin-core/secp256k1), which is fast, secure, and has two fewer k's.
+[libsecp256k1](https://github.com/bitcoin-core/secp256k1), which is fast, secure, and has one fewer k.
 
 ## License
 
