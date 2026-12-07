@@ -48,8 +48,8 @@ A good curve has a prime group order. Ours doesn't, on purpose: we only asked fo
 n = 7^2 * 19 * 17419 * 49459 * C
 ```
 
-where `C` is a 262,105-bit composite number nobody has factored. The small factors leak about 40 bits of any secret key through
-Pohlig-Hellman, which is not much out of 262,144. How the rest of `C` splits up decides how bad it really is.
+where `C` is a 262,105-bit composite number nobody has factored. The small factors leak about 37 bits of any secret key through
+Pohlig-Hellman (`G` carries one of the two 7s; see below), which is not much out of 262,144. How the rest of `C` splits up decides how bad it really is.
 
 Factoring the rest is left as an exercise for the reader.
 
@@ -66,8 +66,10 @@ Both coordinates are numbers below p (Gx has 262,140 bits); the full hex is in `
 read big-endian and reduced mod p (16 spare bytes so the reduction has no bias), counter = 0, 1, 2, ... until `x^3 + b` is a square (it was at counter 0); y is the even square root. Nothing up our
 sleeves. `verify.py` re-derives `x` from the string.
 
-The order of `G` divides `n`. Which of the small factors it actually picks up is being checked (one two-hour scalar
-multiplication per factor); this line gets the answer when it lands.
+`G` does not have order `n`. `(n/7)*G` is the point at infinity and `(n/49)*G` is not, so `G` carries one 7, not two. It carries
+19, 17419 and 49459 in full (`(n/d)*G` is not the point at infinity for each). So the order of `G` is `7 * 19 * 17419 * 49459 * c`,
+where `c` divides `C`. Which divisor is unknown, because nobody knows how `C` splits. (Five scalar multiplications, about two hours
+each, side by side.)
 
 ## Proof that p is prime
 
