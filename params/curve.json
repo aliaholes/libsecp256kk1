@@ -37,5 +37,30 @@
   "b": "b picks which of the six j = 0 twists has exactly n points, and b = 67 is the SMALLEST b that does: the sextic character of every prime up to 73 sorts b = 1..77 into the six twist classes, and 67 is the first b in the class of b = 77, where n*P = O for a random point P (the five other classes, tested with b = 1, 2, 7, 11, 49 and same-class b = 3..12, all fail). (67/77)^((p-1)/6) = 1 mod p, checked directly, so y^2 = x^3 + 67 and y^2 = x^3 + 77 are isomorphic and have the same n points.",
   "Gx": "x = int.from_bytes(SHAKE256(seed + str(counter)).digest(32784), 'big') mod p, counter = 0, 1, 2, ... until x^3 + b is a square mod p (it is at counter 0)",
   "Gy": "y = (x^3 + b)^((p+1)/4) mod p (p = 3 mod 4), the even one of +-y"
+ },
+ "G_order": {
+  "small_part": {
+   "7": 7,
+   "19": 19,
+   "17419": 17419,
+   "49459": 49459
+  },
+  "small_part_full": false,
+  "cofactor_part": "unknown (C is a 262,105-bit composite, unfactored)",
+  "checked": {
+   "(n/7)*G == O": true,
+   "(n/19)*G == O": false,
+   "(n/49)*G == O": false,
+   "(n/17419)*G == O": false,
+   "(n/49459)*G == O": false
+  },
+  "how": "PARI/GP ellmul on y^2 = x^3 + 67, one job per d, Spark 2, Dec 6 2026",
+  "secs": {
+   "7": 6995.353,
+   "19": 6994.569,
+   "49": 7090.348,
+   "17419": 5181.235,
+   "49459": 7026.272
+  }
  }
 }
