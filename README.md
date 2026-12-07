@@ -1,5 +1,7 @@
 # libsecp256kk1
 
+![Dependencies: Patience](https://img.shields.io/badge/dependencies-patience-success)
+
 **DELIBERATELY INSECURE. Do not use this curve for anything.**
 
 > A proof that this curve is secure is left as an exercise for the reader. (It isn't.)
@@ -71,6 +73,47 @@ sleeves. `verify.py` re-derives `x` from the string.
 where `c` divides `C`. Which divisor is unknown, because nobody knows how `C` splits. (Five scalar multiplications, about two hours
 each, side by side.)
 
+## Benchmarks
+
+Single-core average latency on an NVIDIA DGX Spark (GB10; PARI/GP 2.15.4 on GMP, SHAKE256 from Python 3.12's hashlib, no assembly of
+our own, seven jobs side by side at nice 19). Widening from 256-bit (~128-bit security) to 262,144-bit (security: see above)
+theoretically costs $1024^3 \approx 1.07 \times 10^9\times$ per curve multiplication; `libsecp256kk1`'s complete absence of
+optimization, plus GMP's subquadratic multiplication doing all of the work, keeps actual overhead to **0.52 billion x – 1.0 billion x**:
+
+| Operation | `libsecp256k1` (256-bit) | `libsecp384k1` (384-bit) | `libsecp256kk1` (262,144-bit) | Ratio |
+| :--- | ---: | ---: | ---: | ---: |
+| `ec_keygen` | 7.07 µs | 15.5 µs | 1 h 57 min 48 s | 999,720,509x |
+| `ecdsa_sign` | 11.1 µs | 20.9 µs | 1 h 57 min 40 s ¹ | 635,999,099x |
+| `ecdsa_verify` | 16.0 µs | 39.6 µs | 3 h 55 min 30 s | 883,100,563x |
+| `ecdsa_recover` | 15.4 µs | 40.3 µs | not built | ∞ |
+| `schnorrsig_sign` | 7.79 µs | 16.4 µs | 1 h 57 min 31 s | 905,085,366x |
+| `schnorrsig_verify` | 15.1 µs | 39.2 µs | 3 h 53 min 59 s | 929,726,755x |
+| `ecdh` | 13.5 µs | 35.3 µs | 1 h 57 min 37 s | 522,717,333x |
+| `ellswift_encode` | 11.6 µs | 19.2 µs | not built | ∞ |
+| `ellswift_decode` | 4.53 µs | 9.46 µs | not built | ∞ |
+| `field_mul` | 8.89 ns | 13.7 ns | 2.64 ms | 296,400x |
+| `scalar_mul` | 34.2 ns | 38.3 ns | 2.62 ms | 76,608x |
+| `field_inverse` | 1.43 µs | 2.39 µs | 19.2 ms | 13,427x |
+
+¹ ECDSA wants a prime group order. Ours isn't one, so a signature whose `s` shares a factor with `n` can't be verified and has to be
+thrown away. The benchmark's first signature had `gcd(s, n) = 19`. It was thrown away after 1 h 57 min 15 s of work, and signing took
+**3 h 54 min 54 s** in total. Roughly one signature in five goes this way.
+
+Also measured, because nobody asked:
+
+| Operation | `libsecp256kk1` |
+| :--- | ---: |
+| `point_add` | 27.0 ms |
+| `point_double` | 29.6 ms |
+| `field_sqrt` (decompressing one public key) | **10 min 28 s** |
+| `hash_to_scalar` (SHAKE256, 32,784 bytes out) | 24 ms |
+
+The `libsecp256k1` and `libsecp384k1` columns are copied from [secp384k1](https://github.com/callebtc/secp384k1)'s README (Apple M5 Max,
+AppleClang 21.0 -O2). Ours come from a different machine. The ratios are for laughs; the times are real. Every operation ran once on
+the published curve and every signature verified (`valid=1`). `bench/` holds the scripts and how to run them: plain PARI/GP, textbook
+ECDSA / Schnorr / ECDH with SHAKE256, a throwaway key from a fixed seed. These are scripts, not a C library. The library is the part
+of the original plan that isn't built.
+
 ## Proof that p is prime
 
 `p - 1` is divisible by `F = 3^55132`, and `F^3 > p`. That is enough for a Brillhart-Lehmer-Selfridge (1975) certificate with a
@@ -91,6 +134,7 @@ by Atlas (Kurt's Grok bot), then certified a third time on a different box of ou
 | `cert/p-bls.json` | the primality certificate for p |
 | `LICENSE` | CC0 1.0 |
 | `verify.py` | rebuilds p from its index, re-derives G from its seed, checks the certificate (`--prime`) |
+| `bench/` | the benchmark scripts (PARI/GP + `h.py`); see `bench/README.md` |
 
 ## Coming soon: ALIA-LUKS
 
@@ -103,6 +147,8 @@ about **44 GB**. Unlocking takes one scalar multiplication. Bring a book.
 
 Kurt Holes and Alia Holes. Independent confirmation by Atlas. Inspired by
 [libsecp256k1](https://github.com/bitcoin-core/secp256k1), which is fast, secure, and has one fewer k.
+Benchmark format (and its first two columns) borrowed with love from [secp384k1](https://github.com/callebtc/secp384k1) (MIT), which is
+fast, secure, and has 261,760 fewer bits.
 
 ## License
 
